@@ -19,16 +19,18 @@ This file is the examiner-facing record of what has been tested and what remains
 | M1-QG-002 | Quality gate | Build all six projects in Release. | Build succeeds with zero warnings and zero errors. | PASS | `dotnet build PropertyShowing.sln --configuration Release --no-restore` |
 | M1-QG-003 | Dependency audit | Scan direct and transitive NuGet packages for known vulnerabilities. | No vulnerable packages are reported; restore treats NU1901–NU1904 as errors. | PASS | `dotnet list PropertyShowing.sln package --vulnerable --include-transitive` |
 | M1-QG-004 | GitHub CI | Run restore, formatting, build, and tests on the pull request. | All CI steps succeed. | PASS | [GitHub Actions run](https://github.com/mrunaldave92/HiddenBrainTest/actions/runs/47897167868) |
-| M1-QG-005 | Unit tests | Run the unit-test project. | Domain unit tests will be added in Module 2. | NOT RUN | No unit cases exist yet. |
+| M1-QG-005 | Unit tests | Run the available unit-test project. | All 37 domain unit tests pass. | PASS | Module 2 full test run |
 
-## Module 2 — Domain rules
+## Module 2 - Domain rules
 
-| Case ID | Type | Scenario | Expected result | Status |
-|---|---|---|---|---|
-| M2-UNIT-001 | Unit | Create slots at valid and invalid duration/capacity bounds. | Valid values pass; out-of-range values are rejected. | NOT RUN |
-| M2-UNIT-002 | Unit | Validate party size and renter email. | Party size 1–6 and valid email pass; invalid values are rejected. | NOT RUN |
-| M2-UNIT-003 | Unit | Exercise booking transitions at before/at/after slot start. | Only actor/state/time combinations allowed by the assignment pass. | NOT RUN |
-| M2-UNIT-004 | Unit | Attempt transitions from terminal states. | Cancelled, Attended, and NoShow cannot transition again. | NOT RUN |
+| Case ID | Type | Scenario | Expected result | Status | Evidence |
+|---|---|---|---|---|---|
+| M2-UNIT-001 | Unit | Validate slot duration, capacity, future start, UTC normalization, and seat bounds. | Inclusive bounds pass; invalid bounds and over-capacity reservation are rejected. | PASS | ShowingSlotTests |
+| M2-UNIT-002 | Unit | Validate party size and renter email. | Party size 1-6 and valid email pass; invalid values are rejected; email is normalized. | PASS | BookingTests.Create_* |
+| M2-UNIT-003 | Unit | Validate booking and transition actor/time rules. | Booking before start succeeds; at/after start fails. Cancellation is before-start only; owner attendance succeeds at/after start. | PASS | BookingTests.TransitionTo_* |
+| M2-UNIT-004 | Unit | Attempt transitions from terminal states. | Cancelled, Attended, and NoShow cannot transition again. | PASS | BookingTests.TransitionTo_rejects_transitions_from_terminal_states |
+
+Execution: 37 unit tests passed; the full solution suite passed (37 unit tests + 1 API smoke E2E test). Release build succeeded with 0 warnings and 0 errors. Module 2 file formatting verification passed.
 
 ## Module 3 — SQLite persistence and seat safety
 
