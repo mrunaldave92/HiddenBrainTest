@@ -71,9 +71,9 @@
 
 **Acceptance:** IDs are `Guid`; propertyId is required; duration, capacity, party-size, email, and future-start bounds are enforced; booking after slot start is rejected; only Confirmed can transition; cancellation is strictly before start; Attended/NoShow are owner-only at/after start; terminal states cannot transition again. Domain rules receive a UTC `now` value; the Application layer gets it from `TimeProvider` so Domain stays clock-independent. API timestamps are normalized to UTC before reaching Domain.
 
-- [ ] Add focused failing tests for valid/invalid slot, booking, and transition cases.
-- [ ] Implement the smallest domain rules that pass those tests.
-- [ ] Run `dotnet test tests/PropertyShowing.UnitTests`.
+- [x] Add focused failing tests for valid/invalid slot, booking, and transition cases.
+- [x] Implement the smallest domain rules that pass those tests.
+- [x] Run `dotnet test tests/PropertyShowing.UnitTests` (37 passed).
 
 **Depends on:** Module 1. **Estimate:** 20 min.
 
