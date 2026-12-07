@@ -50,6 +50,12 @@ Accept only ISO 8601 timestamps containing `Z` or an explicit UTC offset for `st
 
 Use explicit, stable route names. Return ProblemDetails for expected client/business errors; the global exception handler returns a generic 500 with a trace ID and no internal details. POST item GET routes are optional; only emit a resolvable `Location` header when the matching GET route exists.
 
+## Guardrails and behavior evaluations
+
+- Validate requests at the API boundary; keep expected failures typed; rely on database constraints and atomic transactions for capacity and active-booking invariants. Return generic ProblemDetails for unexpected errors and never log renter PII or request bodies.
+- Use `.editorconfig`, nullable reference types, and GitHub Actions CI for restore, formatting, build, unit tests, and integration/API E2E tests. Run CI for pull requests to `development` and `main`; configure passing CI as a required check on protected `main` once repository administration access is available.
+- The eval set is a deterministic acceptance suite: timestamp normalization, input bounds, list filters and ordering, duplicate/full booking conflicts, concurrent last-seat requests, transition actor/time rules, single seat release on cancellation, complete history, and safe HTTP error responses. An LLM eval framework adds no value to this deterministic API.
+
 ## Dependency injection lifetimes
 
 | Service | Lifetime | Reason |
@@ -68,6 +74,6 @@ Use Serilog request logging with method, path, status, elapsed time, and trace/c
 
 ## Data and verification
 
-SQLite lives at `src/PropertyShowing.Api/App_Data/property-showing.db` for local runtime use and is ignored by Git. EF migrations live in Infrastructure. Unit tests cover pure Domain/Application rules; integration tests use file-backed SQLite for persistence, HTTP responses, and concurrent last-seat bookings. EF Core InMemory is not a substitute for the concurrency check.
+SQLite lives at `src/PropertyShowing.Api/App_Data/property-showing.db` for local runtime use and is ignored by Git. EF migrations live in Infrastructure. Unit tests cover pure Domain/Application rules. API-level end-to-end tests use `WebApplicationFactory<Program>` to exercise the complete ASP.NET Core pipeline against file-backed SQLite for persistence, HTTP responses, and concurrent last-seat bookings. After each module, run focused tests, the full available unit and API E2E suite, and `dotnet build`; before Module 4, run all available unit/persistence checks. EF Core InMemory is not a substitute for the concurrency check.
 
 The implementation plan and one-module-at-a-time execution rules are in `tasks/plan.md` and `AGENTS.md`.

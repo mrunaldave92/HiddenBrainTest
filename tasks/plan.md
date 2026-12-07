@@ -30,7 +30,15 @@
 | `src/PropertyShowing.Infrastructure` | EF Core DbContext, SQLite configuration, migrations, persistence implementations |
 | `src/PropertyShowing.Api` | Controllers, DI composition, ProblemDetails/error handling, Serilog, OpenAPI |
 | `tests/PropertyShowing.UnitTests` | Domain and application rule tests |
-| `tests/PropertyShowing.IntegrationTests` | API + real SQLite behavior, including concurrency |
+| `tests/PropertyShowing.IntegrationTests` | `WebApplicationFactory` HTTP pipeline tests + file-backed SQLite behavior, including concurrency |
+
+## Guardrails and Evaluation Strategy
+
+- **Runtime guardrails:** Validate untrusted request input at the API boundary; map expected business outcomes to typed results and ProblemDetails; enforce seat capacity and active-booking uniqueness in SQLite; keep unexpected errors generic and logs free of renter PII.
+- **Code guardrails:** Add a small `.editorconfig`, enable nullable reference types, and add GitHub Actions CI for restore, format check, build, and all tests. Run CI for pull requests to `development` and `main`; require passing CI before merge. `main` branch protection still needs GitHub administration permission to enforce that rule.
+- **API E2E harness:** Use `WebApplicationFactory<Program>` to exercise the real ASP.NET Core HTTP pipeline with a fresh file-backed SQLite database per test. Do not mock persistence in API E2E tests. The existing IntegrationTests project is the API-level E2E suite.
+- **After every module:** Add tests with the change, run that module's focused tests, then run the full available unit and integration/E2E suites plus `dotnet build`. Report results and stop for the user's review. Before Module 4, run the available unit/persistence checks; from Module 4 onward, run the complete growing API E2E suite after every module.
+- **Deterministic eval scenarios:** (1) slot create and bounds; (2) UTC-offset normalization and offset-less timestamp rejection; (3) list filters/order/page cap; (4) valid booking, duplicate renter, and full slot; (5) concurrent last-seat requests never exceed capacity; (6) allowed/denied actor-state-time transitions; (7) cancellation releases seats exactly once; (8) history records initial and later transitions; (9) HTTP 400/404/409/500/503 shapes and safe trace IDs. These are executable behavior checks, not an AI/LLM eval framework.
 
 ## Review Focus
 
@@ -44,16 +52,17 @@
 
 ### Module 1: Solution Foundation
 
-**Files:** Create solution and the six projects listed above; add only project references and required package references.
+**Files:** Create solution and the six projects listed above; add project references, required packages (including `Microsoft.AspNetCore.Mvc.Testing`), `.editorconfig`, and `.github/workflows/ci.yml`.
 
-**Acceptance:** All projects target `net8.0`; dependency direction is API → Application/Infrastructure, Infrastructure → Application/Domain, Application → Domain; Domain has no framework/database reference.
+**Acceptance:** All projects target `net8.0`; dependency direction is API → Application/Infrastructure, Infrastructure → Application/Domain, Application → Domain; Domain has no framework/database reference. Nullable reference types are enabled, formatting is checked, and CI runs restore/build/tests for PRs to `development` and `main`.
 
 **DI baseline:** `DbContext`, repositories, and application use cases are scoped; stateless validators are transient; `TimeProvider.System` is singleton; the global exception handler is stateless and must not depend on scoped services.
 
 - [ ] Create solution, project references, and `AddApplication`/`AddInfrastructure` registrations with the DI lifetimes above.
-- [ ] Run `dotnet build`; expect a successful build with no project-reference cycle.
+- [ ] Add `WebApplicationFactory<Program>` test-host fixture using a temporary file-backed SQLite database.
+- [ ] Add GitHub Actions restore/format/build/test checks and run `dotnet build`; expect no project-reference cycle.
 
-**Depends on:** None. **Estimate:** 10 min.
+**Depends on:** None. **Estimate:** 15 min.
 
 ### Module 2: Domain Rules (test-first)
 
@@ -111,7 +120,7 @@
 - [ ] Implement the transaction around the conditional seat update plus booking/history inserts; retry bounded SQLite busy errors, then return `503 Service Unavailable` if storage remains locked, with no partial writes.
 - [ ] Run booking integration tests against file-backed SQLite; assert confirmed party sizes never exceed capacity.
 
-**Depends on:** Modules 3–4. **Estimate:** 30 min.
+**Depends on:** Modules 3–4. **Estimate:** 25 min.
 
 ### Module 6: Transitions and History
 
@@ -145,7 +154,7 @@
 - [ ] Concurrency, transitions, history, and HTTP error behavior pass integration tests.
 - [ ] README requirements are complete; user reviews before any optional auth work.
 
-**Timebox:** 150 minutes for module work plus a protected 30-minute final verification/submission buffer (180 minutes total). Estimates below are targets, not permission to exceed the assignment limit. If the schedule slips, cut optional item GET routes and their tests first; omit `Location` headers for those POST responses if their GET routes are cut. Do not cut required booking/transition rules, the last-seat concurrency check, README, or final build/test run.
+**Timebox:** 150 minutes for module work—including the per-module focused and full available test runs—plus a protected 30-minute final verification/submission buffer (180 minutes total). Estimates below are targets, not permission to exceed the assignment limit. If the schedule slips, cut optional item GET routes and their tests first; omit `Location` headers for those POST responses if their GET routes are cut. Do not cut required booking/transition rules, the last-seat concurrency check, README, or final build/test run.
 
 ## Task List
 

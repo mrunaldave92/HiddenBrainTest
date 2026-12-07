@@ -24,9 +24,10 @@ Build the Property Showing Booking API described in the user-provided `Practical
 ## Behavior That Must Hold
 
 - Slot start must be future; duration 15–120 minutes; capacity 1–20; booking party size 1–6.
+- Require `Z` or an explicit UTC offset on API timestamp inputs; normalize through `DateTimeOffset` to UTC and reject offset-less timestamps.
 - Filter slots by property/date, order by start time, return seats remaining, and cap `pageSize` at 100.
 - A booking begins Confirmed and consumes its party size. A renter may have only one active Confirmed booking per slot.
-- Prevent overbooking in the database under concurrent booking requests. Seat reservation, booking creation, and initial history must commit or roll back together.
+- Prevent overbooking in the database under concurrent booking requests. Seat reservation, booking creation, and initial history must commit or roll back together. Use executable deterministic acceptance scenarios as evals; no AI/LLM eval framework is needed for this REST API.
 - Cancellation is allowed for owner/renter only before the slot starts and frees seats once. Attended/NoShow are owner-only at/after start. Final states cannot transition again.
 - Record the initial Confirmed event and every state change with UTC timestamp, actor, and reason; keep history append-only.
 - Use the assignment's route paths and route names from `tasks/plan.md`. Keep required HTTP outcomes: 400 invalid input, 404 missing resource, 409 business conflict; unexpected exceptions return generic 500 ProblemDetails. Do not expose stack traces or internal details.
@@ -41,7 +42,7 @@ Build the Property Showing Booking API described in the user-provided `Practical
 ## Work Sequence
 
 - `tasks/plan.md` is the implementation plan; `tasks/todo.md` tracks module progress.
-- Work on exactly one module per explicit user instruction. For that module, write/extend focused tests first, implement only its scope, run its focused verification, report the result, update the checklist, then stop and wait for the user's next instruction.
+- Work on exactly one module per explicit user instruction. Write/extend focused tests first, implement only its scope, run focused tests plus the full available unit/integration/API E2E suite and build, report the result, update the checklist, then stop and wait. Before Module 4 there are no API routes to exercise end-to-end; run all available unit/persistence checks. From Module 4 onward, rerun the complete growing API E2E suite after every module.
 - Do not start the next module automatically. Do not add authentication, unrelated features, or extra dependencies without user direction.
 - Do not commit, publish, or change remote state unless the user explicitly asks.
 
@@ -50,4 +51,5 @@ Build the Property Showing Booking API described in the user-provided `Practical
 - Build: `dotnet build PropertyShowing.sln`
 - Unit tests: `dotnet test tests/PropertyShowing.UnitTests`
 - Integration tests: `dotnet test tests/PropertyShowing.IntegrationTests`
+- Full unit + integration/E2E suite: `dotnet test PropertyShowing.sln`
 - Concurrency tests must use real SQLite behavior, not EF Core InMemory.

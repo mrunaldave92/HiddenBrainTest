@@ -10,4 +10,4 @@
 - [ ] Module 7 — ProblemDetails, Serilog, README, final checks
 - [ ] Checkpoint B — Review complete submission before optional auth
 
-**Execution rule:** One module per user instruction. Verify it, report what changed, then wait for the next instruction.
+**Execution rule:** One module per user instruction. Add focused tests, implement only that module, run focused tests plus the full available unit/integration/API E2E suite and build, report results, then wait for the next instruction. Before Module 4, API E2E scenarios do not exist yet; run all available unit and persistence checks. From Module 4 onward, rerun the full growing API E2E suite after every module.
