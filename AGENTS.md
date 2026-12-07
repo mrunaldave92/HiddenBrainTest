@@ -45,6 +45,7 @@ Build the Property Showing Booking API described in the user-provided `Practical
 - Work on exactly one module per explicit user instruction. Write/extend focused tests first, implement only its scope, run focused tests plus the full available unit/integration/API E2E suite and build, report the result, update the checklist, then stop and wait. Before Module 4 there are no API routes to exercise end-to-end; run all available unit/persistence checks. From Module 4 onward, rerun the complete growing API E2E suite after every module.
 - Do not start the next module automatically. Do not add authentication, unrelated features, or extra dependencies without user direction.
 - Do not commit, publish, or change remote state unless the user explicitly asks.
+- Create feature branches and PRs against `development` for approved changes. The user owns PR merges: never merge a PR, enable auto-merge, or otherwise integrate it into `development`/`main` unless the user explicitly instructs you to merge that specific PR. A passing CI run or prior workflow does not grant merge permission; stop after opening the PR and report its status.
 
 ## Verification Commands
 
