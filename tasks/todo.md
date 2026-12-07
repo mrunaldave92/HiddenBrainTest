@@ -1,0 +1,13 @@
+# Property Showing Booking API — Module Checklist
+
+- [ ] Module 1 — Solution foundation (`net8.0`, project references, build)
+- [ ] Module 2 — Domain rules and unit tests
+- [ ] Module 3 — SQLite schema, migrations, and seat-safety primitive
+- [ ] Checkpoint A — Review foundation before API work
+- [ ] Module 4 — Slot create/list/get endpoints
+- [ ] Module 5 — Booking endpoint and concurrent-capacity tests
+- [ ] Module 6 — Transitions and booking history
+- [ ] Module 7 — ProblemDetails, Serilog, README, final checks
+- [ ] Checkpoint B — Review complete submission before optional auth
+
+**Execution rule:** One module per user instruction. Verify it, report what changed, then wait for the next instruction.
