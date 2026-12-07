@@ -1,0 +1,10 @@
+.vs/
+**/bin/
+**/obj/
+**/TestResults/
+*.user
+*.suo
+*.log
+src/PropertyShowing.Api/App_Data/*.db
+src/PropertyShowing.Api/App_Data/*.db-shm
+src/PropertyShowing.Api/App_Data/*.db-wal
