@@ -53,7 +53,7 @@ Use explicit, stable route names. Return ProblemDetails for expected client/busi
 ## Guardrails and behavior evaluations
 
 - Validate requests at the API boundary; keep expected failures typed; rely on database constraints and atomic transactions for capacity and active-booking invariants. Return generic ProblemDetails for unexpected errors and never log renter PII or request bodies.
-- Use `.editorconfig`, nullable reference types, and GitHub Actions CI for restore, formatting, build, unit tests, and integration/API E2E tests. Run CI for pull requests to `development` and `main`; configure passing CI as a required check on protected `main` once repository administration access is available.
+- Use `.editorconfig`, nullable reference types, and GitHub Actions CI for restore, formatting, build, unit tests, and integration/API E2E tests. Fail restore on known NuGet vulnerability advisories. Run CI for pull requests to `development` and `main`; configure passing CI as a required check on protected `main` once repository administration access is available.
 - The eval set is a deterministic acceptance suite: timestamp normalization, input bounds, list filters and ordering, duplicate/full booking conflicts, concurrent last-seat requests, transition actor/time rules, single seat release on cancellation, complete history, and safe HTTP error responses. An LLM eval framework adds no value to this deterministic API.
 
 ## Dependency injection lifetimes

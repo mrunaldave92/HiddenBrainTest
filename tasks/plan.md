@@ -36,7 +36,7 @@
 
 - **Runtime guardrails:** Validate untrusted request input at the API boundary; map expected business outcomes to typed results and ProblemDetails; enforce seat capacity and active-booking uniqueness in SQLite; keep unexpected errors generic and logs free of renter PII.
 - **Code guardrails:** Add a small `.editorconfig`, enable nullable reference types, and add GitHub Actions CI for restore, format check, build, and all tests. Run CI for pull requests to `development` and `main`; require passing CI before merge. `main` branch protection still needs GitHub administration permission to enforce that rule.
-- **API E2E harness:** Use `WebApplicationFactory<Program>` to exercise the real ASP.NET Core HTTP pipeline with a fresh file-backed SQLite database per test. Do not mock persistence in API E2E tests. The existing IntegrationTests project is the API-level E2E suite.
+- **API E2E harness:** Use `WebApplicationFactory<Program>` to exercise the real ASP.NET Core HTTP pipeline. Scaffold the test host in Module 1; add its temporary file-backed SQLite override in Module 3, when the DbContext exists. Do not mock persistence in API E2E tests. The existing IntegrationTests project is the API-level E2E suite.
 - **After every module:** Add tests with the change, run that module's focused tests, then run the full available unit and integration/E2E suites plus `dotnet build`. Report results and stop for the user's review. Before Module 4, run the available unit/persistence checks; from Module 4 onward, run the complete growing API E2E suite after every module.
 - **Deterministic eval scenarios:** (1) slot create and bounds; (2) UTC-offset normalization and offset-less timestamp rejection; (3) list filters/order/page cap; (4) valid booking, duplicate renter, and full slot; (5) concurrent last-seat requests never exceed capacity; (6) allowed/denied actor-state-time transitions; (7) cancellation releases seats exactly once; (8) history records initial and later transitions; (9) HTTP 400/404/409/500/503 shapes and safe trace IDs. These are executable behavior checks, not an AI/LLM eval framework.
 
@@ -52,15 +52,16 @@
 
 ### Module 1: Solution Foundation
 
-**Files:** Create solution and the six projects listed above; add project references, required packages (including `Microsoft.AspNetCore.Mvc.Testing`), `.editorconfig`, and `.github/workflows/ci.yml`.
+**Files:** Create solution and the six projects listed above; add project references, required packages (including `Microsoft.AspNetCore.Mvc.Testing`), `.gitignore`, `.editorconfig`, `Directory.Build.props`, and `.github/workflows/ci.yml`.
 
-**Acceptance:** All projects target `net8.0`; dependency direction is API → Application/Infrastructure, Infrastructure → Application/Domain, Application → Domain; Domain has no framework/database reference. Nullable reference types are enabled, formatting is checked, and CI runs restore/build/tests for PRs to `development` and `main`.
+**Acceptance:** All projects target `net8.0`; dependency direction is API → Application/Infrastructure, Infrastructure → Application/Domain, Application → Domain; Domain has no framework/database reference. Nullable reference types are enabled, formatting is checked, restore treats known NuGet vulnerability advisories as errors, and CI runs restore/build/tests for PRs to `development` and `main`.
 
-**DI baseline:** `DbContext`, repositories, and application use cases are scoped; stateless validators are transient; `TimeProvider.System` is singleton; the global exception handler is stateless and must not depend on scoped services.
+**DI baseline:** Apply these lifetimes when each service is introduced: `DbContext`, repositories, and use cases scoped; stateless validators transient; `TimeProvider.System` singleton; the exception handler stateless/singleton. Module 1 registers `TimeProvider.System`; add `AddInfrastructure` with the scoped DbContext in Module 3 and add repositories/use cases/validators/exception handling alongside their implementations.
 
-- [ ] Create solution, project references, and `AddApplication`/`AddInfrastructure` registrations with the DI lifetimes above.
-- [ ] Add `WebApplicationFactory<Program>` test-host fixture using a temporary file-backed SQLite database.
-- [ ] Add GitHub Actions restore/format/build/test checks and run `dotnet build`; expect no project-reference cycle.
+- [x] Create solution, project references, and `AddApplication`; register `TimeProvider.System` as singleton. Add `AddInfrastructure` and the scoped DbContext in Module 3; add other services beside their implementations.
+- [x] Add `.gitignore` rules for `.vs`, `bin/obj`, test output, and the local SQLite file.
+- [x] Add a `WebApplicationFactory<Program>` smoke test proving the API host starts; add SQLite override when persistence is introduced in Module 3.
+- [x] Add GitHub Actions restore/format/build/test checks and run `dotnet build`; expect no project-reference cycle.
 
 **Depends on:** None. **Estimate:** 15 min.
 
@@ -138,7 +139,7 @@
 
 ### Module 7: API Errors, Logging, and Submission Readiness
 
-**Files:** API exception handler/ProblemDetails, Serilog configuration, `README.md`, `.gitignore`; API error tests.
+**Files:** API exception handler/ProblemDetails, Serilog configuration, `README.md`; API error tests.
 
 **Acceptance:** Application outcomes map to 400/404/409 ProblemDetails at the API boundary; the global exception handler handles unexpected exceptions as generic 500 with traceId and no internal details. Exhausted transient SQLite lock retries return 503. Serilog request logs include method/path/status/duration/correlation ID and exclude renter email, token, and request body. README covers run/tests, storage, decisions, more-time work, and AI use.
 
