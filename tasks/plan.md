@@ -14,6 +14,7 @@
 
 - Match the assignment's `.NET 8` target and exact required route paths.
 - Slot duration: 15–120 minutes; capacity: 1–20; party size: 1–6; startsAt must be in the future.
+- Require ISO 8601 timestamps with `Z` or an explicit UTC offset for `startsAt`, `from`, and `to`; normalize to UTC before validation, persistence, filtering, and ordering. Reject offset-less timestamps with 400.
 - Maximum page size is 100; results ordered by slot start time.
 - A slot must never exceed capacity, including under concurrent requests.
 - No authentication in the take-home scope. The request `actor` field is a demo contract, not proof of identity; disclose this in README.
@@ -35,7 +36,7 @@
 
 - Last-seat and duplicate-active-booking races: Task 3 and Task 5 integration tests.
 - Duplicate cancellation freeing seats twice: Task 6 guarded-transition test.
-- Starts-at boundary, UTC conversion, invalid date ranges: Tasks 2, 4, and 6 tests.
+- Future-start boundaries use an injected UTC `now`; offset timestamps normalize to the same instant, and offset-less API timestamps are rejected: Tasks 2, 4, and 6 tests.
 - Missing history events or partial writes: Tasks 5 and 6 transaction tests.
 - Invalid DTOs accidentally returned as 500: Tasks 4–7 HTTP response tests.
 
@@ -52,19 +53,19 @@
 - [ ] Create solution, project references, and `AddApplication`/`AddInfrastructure` registrations with the DI lifetimes above.
 - [ ] Run `dotnet build`; expect a successful build with no project-reference cycle.
 
-**Depends on:** None. **Estimate:** 15 min.
+**Depends on:** None. **Estimate:** 10 min.
 
 ### Module 2: Domain Rules (test-first)
 
 **Files:** `Domain/Entities/ShowingSlot.cs`, `Booking.cs`, `BookingHistory.cs`, `Domain/Enums/BookingStatus.cs`; matching UnitTests files.
 
-**Acceptance:** IDs are `Guid`; propertyId is required; duration, capacity, party-size, email, and future-start bounds are enforced; booking after slot start is rejected; only Confirmed can transition; cancellation is strictly before start; Attended/NoShow are owner-only at/after start; terminal states cannot transition again. Use `TimeProvider` for boundary tests.
+**Acceptance:** IDs are `Guid`; propertyId is required; duration, capacity, party-size, email, and future-start bounds are enforced; booking after slot start is rejected; only Confirmed can transition; cancellation is strictly before start; Attended/NoShow are owner-only at/after start; terminal states cannot transition again. Domain rules receive a UTC `now` value; the Application layer gets it from `TimeProvider` so Domain stays clock-independent. API timestamps are normalized to UTC before reaching Domain.
 
 - [ ] Add focused failing tests for valid/invalid slot, booking, and transition cases.
 - [ ] Implement the smallest domain rules that pass those tests.
 - [ ] Run `dotnet test tests/PropertyShowing.UnitTests`.
 
-**Depends on:** Module 1. **Estimate:** 25 min.
+**Depends on:** Module 1. **Estimate:** 20 min.
 
 ### Module 3: SQLite Persistence and Seat-Safety Primitive
 
@@ -76,7 +77,7 @@
 - [ ] Add tests proving the conditional update returns zero when capacity is insufficient and uniqueness rejects a duplicate active booking.
 - [ ] Run the focused persistence tests and migration command; expect all writes to roll back together on failure.
 
-**Depends on:** Modules 1–2. **Estimate:** 30 min.
+**Depends on:** Modules 1–2. **Estimate:** 25 min.
 
 ### Checkpoint A: Foundation
 
@@ -88,29 +89,29 @@
 
 **Files:** `Application/Slots/*`, `Api/Controllers/SlotsController.cs`, slot validators, IntegrationTests slot endpoint tests.
 
-**Routes:** `POST /slots` (`CreateSlot`), `GET /slots` (`ListSlots`), `GET /slots/{slotId}` (`GetSlot`). Defaults: `page=1`, `pageSize=20`; `from` inclusive, `to` exclusive; reject `from >= to`.
+**Routes:** `POST /slots` (`CreateSlot`), `GET /slots` (`ListSlots`), optional `GET /slots/{slotId}` (`GetSlot`). Defaults: `page=1`, `pageSize=20`; `from` inclusive, `to` exclusive; require `Z` or explicit offsets and normalize both filters to UTC; reject `from >= to`.
 
-**Acceptance:** Create returns `201` with a resolvable Location; list filters by property/date, sorts by startsAt, returns seats remaining, enforces pageSize ≤100; missing slot returns 404 and invalid input returns 400.
+**Acceptance:** Create returns `201`; include a resolvable `Location` only if the optional item GET route is implemented. List filters by property/date, sorts by UTC startsAt, returns seats remaining, enforces pageSize ≤100; missing slot returns 404 and invalid input—including offset-less timestamps—returns 400.
 
-- [ ] Add endpoint tests for create, filter/order, pagination cap, and missing slot.
+- [ ] Add endpoint tests for create, filter/order, pagination cap, missing slot, UTC offset normalization, and offset-less timestamp rejection.
 - [ ] Implement application use cases and controller mappings.
 - [ ] Run slot integration tests.
 
-**Depends on:** Module 3. **Estimate:** 25 min.
+**Depends on:** Module 3. **Estimate:** 20 min.
 
 ### Module 5: Booking Endpoint
 
 **Files:** `Application/Bookings/CreateBooking*`, `Api/Controllers/BookingsController.cs`, IntegrationTests booking tests.
 
-**Routes:** `POST /slots/{slotId}/bookings` (`CreateBooking`), `GET /bookings/{bookingId}` (`GetBooking`).
+**Routes:** `POST /slots/{slotId}/bookings` (`CreateBooking`), optional `GET /bookings/{bookingId}` (`GetBooking`).
 
-**Acceptance:** Validate renter email and partySize 1–6; successful booking is Confirmed and writes its initial history row in the same transaction as seat reservation; missing slot/booking returns 404; full slot and duplicate active renter return 409; concurrent bookings never oversell capacity. Create returns 201 with a resolvable Location.
+**Acceptance:** Validate renter email and partySize 1–6; successful booking is Confirmed and writes its initial history row in the same transaction as seat reservation; missing slot/booking returns 404; full slot and duplicate active renter return 409; concurrent bookings never oversell capacity. Create returns 201; include a resolvable `Location` only if the optional booking GET route is implemented.
 
 - [ ] Add failing API tests for bounds, full slot, duplicate renter, and parallel last-seat attempts.
 - [ ] Implement the transaction around the conditional seat update plus booking/history inserts; retry bounded SQLite busy errors, then return `503 Service Unavailable` if storage remains locked, with no partial writes.
 - [ ] Run booking integration tests against file-backed SQLite; assert confirmed party sizes never exceed capacity.
 
-**Depends on:** Modules 3–4. **Estimate:** 35 min.
+**Depends on:** Modules 3–4. **Estimate:** 30 min.
 
 ### Module 6: Transitions and History
 
@@ -124,7 +125,7 @@
 - [ ] Implement guarded state update, seat release, and history insert in one transaction.
 - [ ] Run transition/history integration tests.
 
-**Depends on:** Modules 2–5. **Estimate:** 30 min.
+**Depends on:** Modules 2–5. **Estimate:** 25 min.
 
 ### Module 7: API Errors, Logging, and Submission Readiness
 
@@ -144,7 +145,7 @@
 - [ ] Concurrency, transitions, history, and HTTP error behavior pass integration tests.
 - [ ] README requirements are complete; user reviews before any optional auth work.
 
-**Total estimate:** ~180 min. If time runs short, skip optional auth and polish; do not skip concurrency correctness or required tests.
+**Timebox:** 150 minutes for module work plus a protected 30-minute final verification/submission buffer (180 minutes total). Estimates below are targets, not permission to exceed the assignment limit. If the schedule slips, cut optional item GET routes and their tests first; omit `Location` headers for those POST responses if their GET routes are cut. Do not cut required booking/transition rules, the last-seat concurrency check, README, or final build/test run.
 
 ## Task List
 
