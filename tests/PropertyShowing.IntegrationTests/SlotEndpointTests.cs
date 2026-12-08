@@ -92,9 +92,28 @@ public sealed class SlotEndpointTests
         Assert.Equal(5, defaultBody.RootElement.GetArrayLength());
 
         using var oversizedPage = await client.GetAsync("/slots?pageSize=101");
+        using var unrepresentableOffset = await client.GetAsync("/slots?page=2147483647&pageSize=100");
         using var invalidRange = await client.GetAsync("/slots?from=2035-01-10T22:00:00Z&to=2035-01-10T20:00:00Z");
         Assert.Equal(HttpStatusCode.BadRequest, oversizedPage.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, unrepresentableOffset.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, invalidRange.StatusCode);
+    }
+
+    [Fact]
+    public async Task Create_slot_rejects_a_start_time_in_the_past()
+    {
+        using var factory = new ApiTestFactory();
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsJsonAsync("/slots", new
+        {
+            propertyId = Guid.NewGuid(),
+            startsAt = DateTimeOffset.UtcNow.AddMinutes(-1).ToString("O"),
+            durationMinutes = 30,
+            capacity = 3
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     private static async Task CreateSlot(HttpClient client, Guid propertyId, string startsAt)

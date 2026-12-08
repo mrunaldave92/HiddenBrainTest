@@ -37,7 +37,7 @@ public sealed partial class SlotsController(SlotService slots) : ControllerBase
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
-        if (page < 1 || pageSize < 1 || pageSize > 100
+        if (page < 1 || pageSize < 1 || pageSize > 100 || (long)(page - 1) * pageSize > int.MaxValue
             || (from is not null && !TryParseOffset(from, out _))
             || (to is not null && !TryParseOffset(to, out _)))
         {

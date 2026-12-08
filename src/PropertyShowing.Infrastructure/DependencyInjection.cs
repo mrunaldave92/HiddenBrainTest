@@ -20,7 +20,8 @@ public static class DependencyInjection
         var connectionString = new SqliteConnectionStringBuilder
         {
             DataSource = databasePath,
-            ForeignKeys = true
+            ForeignKeys = true,
+            DefaultTimeout = 2
         }.ToString();
 
         services.AddDbContext<BookingDbContext>(options => options.UseSqlite(connectionString));

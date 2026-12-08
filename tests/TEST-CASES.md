@@ -51,7 +51,7 @@ Execution (Module 3): 37 unit tests and 8 integration/E2E tests passed in Releas
 | Case ID | Type | Scenario | Expected result | Status |
 |---|---|---|---|---|
 | M4-E2E-001 | API E2E | Create a valid slot. | 201 Created with normalized UTC data. | PASS |
-| M4-E2E-002 | API E2E | Submit invalid duration or capacity. | 400 Bad Request. | PASS |
+| M4-E2E-002 | API E2E | Submit invalid duration, capacity, or past start. | 400 Bad Request. | PASS |
 | M4-E2E-003 | API E2E | Submit equivalent timestamps with `Z` and explicit offsets. | Both normalize to the same UTC instant. | PASS |
 | M4-E2E-004 | API E2E | Submit an offset-less timestamp. | 400 Bad Request. | PASS |
 | M4-E2E-005 | API E2E | Filter slots by property and date range. | `from` inclusive, `to` exclusive, ordered UTC results, and seats remaining. | PASS |
@@ -62,34 +62,37 @@ Execution (Module 3): 37 unit tests and 8 integration/E2E tests passed in Releas
 
 | Case ID | Type | Scenario | Expected result | Status |
 |---|---|---|---|---|
-| M5-E2E-001 | API E2E | Book a slot with valid email and party size. | 201 Created; booking is Confirmed and consumes the requested seats. | NOT RUN |
-| M5-E2E-002 | API E2E | Submit invalid email or party size. | 400 Bad Request. | NOT RUN |
-| M5-E2E-003 | API E2E | Book a missing or full slot. | Missing slot returns 404; full slot returns 409. | NOT RUN |
-| M5-E2E-004 | API E2E | Create another active booking for the same slot and renter. | 409 Conflict. | NOT RUN |
-| M5-E2E-005 | API E2E | Send parallel requests competing for the last seats. | No overbooking; only requests that fit capacity succeed, remaining requests return 409. | NOT RUN |
-| M5-E2E-006 | API E2E | Read a booking using the optional booking GET route. | Existing booking returns 200; missing booking returns 404. | NOT RUN |
+| M5-E2E-001 | API E2E | Book a slot with valid email and party size. | 201 Created; booking is Confirmed and consumes the requested seats. | PASS |
+| M5-E2E-002 | API E2E | Submit invalid email or party size. | 400 Bad Request. | PASS |
+| M5-E2E-003 | API E2E | Book a missing or full slot. | Missing slot returns 404; full slot returns 409. | PASS |
+| M5-E2E-004 | API E2E | Create another active booking for the same slot and renter. | 409 Conflict. | PASS |
+| M5-E2E-005 | API E2E | Send parallel requests competing for the last seats. | No overbooking; only requests that fit capacity succeed, remaining requests return 409. | PASS |
+| M5-E2E-006 | API E2E | Read a booking using the optional booking GET route. | Existing booking returns 200; missing booking returns 404. | NOT RUN — optional route omitted |
 
 ## Module 6 — Transitions and history
 
 | Case ID | Type | Scenario | Expected result | Status |
 |---|---|---|---|---|
-| M6-E2E-001 | API E2E | Renter or owner cancels before slot start. | 200 OK; seats are released once. | NOT RUN |
-| M6-E2E-002 | API E2E | Cancel at/after start or repeat cancellation. | 409 Conflict; seats are not released again. | NOT RUN |
-| M6-E2E-003 | API E2E | Owner marks Attended or NoShow at/after start. | 200 OK and transition is recorded. | NOT RUN |
-| M6-E2E-004 | API E2E | Renter attempts Attended/NoShow, or owner attempts it before start. | 409 Conflict; state is unchanged. | NOT RUN |
-| M6-E2E-005 | API E2E | Submit an actor value outside `owner`/`renter`. | 400 Bad Request. | NOT RUN |
-| M6-E2E-006 | API E2E | Read history after creation and a transition. | Initial Confirmed event and every later event appear in order with actor, reason, and UTC time. | NOT RUN |
-| M6-E2E-007 | API E2E | Read history for a missing booking. | 404 Not Found. | NOT RUN |
+| M6-E2E-001 | API E2E | Renter or owner cancels before slot start. | 200 OK; seats are released once. | PASS |
+| M6-E2E-002 | API E2E | Cancel at/after start or repeat cancellation. | 409 Conflict; seats are not released again. | PASS |
+| M6-E2E-003 | API E2E | Owner marks Attended or NoShow at/after start. | 200 OK and transition is recorded. | PASS |
+| M6-E2E-004 | API E2E | Renter attempts Attended/NoShow, or owner attempts it before start. | 409 Conflict; state is unchanged. | PASS |
+| M6-E2E-005 | API E2E | Submit an actor value outside `owner`/`renter`. | 400 Bad Request. | PASS |
+| M6-E2E-006 | API E2E | Read history after creation and a transition. | Initial Confirmed event and every later event appear in order with actor, reason, and UTC time. | PASS |
+| M6-E2E-007 | API E2E | Read history for a missing booking. | 404 Not Found. | PASS |
+| M6-E2E-008 | API E2E | Fail the transition history insert after cancellation begins. | 500 response; seat release and booking status both roll back. | PASS |
 
 ## Module 7 — Errors, logging, and submission readiness
 
 | Case ID | Type | Scenario | Expected result | Status |
 |---|---|---|---|---|
-| M7-E2E-001 | API E2E | Trigger invalid input, missing resource, and business conflict. | 400, 404, and 409 ProblemDetails responses are consistent. | NOT RUN |
-| M7-E2E-002 | API E2E | Trigger an unexpected exception. | Generic 500 ProblemDetails includes trace ID and no internal details. | NOT RUN |
-| M7-E2E-003 | API E2E | Exhaust bounded SQLite lock retries. | 503 Service Unavailable; no partial writes remain. | NOT RUN |
-| M7-LOG-001 | Logging | Submit a renter email and inspect captured request logs. | Email, tokens, credentials, and request bodies are not logged. | NOT RUN |
-| M7-DOC-001 | Submission | Follow README run/test instructions and inspect required routes. | Steps work from a fresh checkout; AI-use and design notes are present. | NOT RUN |
+| M7-E2E-001 | API E2E | Trigger invalid input, missing resource, and business conflict. | 400, 404, and 409 ProblemDetails responses are consistent. | PASS |
+| M7-E2E-002 | API E2E | Trigger an unexpected exception. | Generic 500 ProblemDetails includes trace ID and no internal details. | PASS |
+| M7-E2E-003 | API E2E | Exhaust bounded SQLite lock retries. | 503 Service Unavailable; no partial writes remain. | PASS |
+| M7-LOG-001 | Logging | Submit a renter email and inspect captured request logs. | Email, tokens, credentials, and request bodies are not logged; request event includes method, path, status, elapsed, and trace ID. | PASS |
+| M7-DOC-001 | Submission | Follow README run/test instructions and inspect required routes. | Steps work from a fresh checkout; AI-use and design notes are present. | PASS |
+
+Execution (final): 37 unit and 34 integration/E2E tests passed in Release; build succeeded with 0 warnings and 0 errors. Changed C# files pass formatting verification. README startup was run; Swagger and `GET /slots` returned 200.
 
 ## Execution rule
 

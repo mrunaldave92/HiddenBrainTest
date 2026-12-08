@@ -5,5 +5,6 @@ public enum BookingCreationResult
     Created,
     SlotNotFound,
     CapacityExceeded,
-    DuplicateActiveBooking
+    DuplicateActiveBooking,
+    StorageUnavailable
 }

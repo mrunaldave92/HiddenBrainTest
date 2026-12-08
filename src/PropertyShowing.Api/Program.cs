@@ -1,9 +1,25 @@
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
 using PropertyShowing.Api;
+using PropertyShowing.Api.Errors;
 using PropertyShowing.Infrastructure;
 using PropertyShowing.Infrastructure.Persistence;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Host.UseSerilog((_, services, logger) =>
+{
+    var configuration = logger.MinimumLevel.Information().Enrich.FromLogContext();
+    var sink = services.GetService<Serilog.Core.ILogEventSink>();
+    if (sink is null)
+    {
+        configuration.WriteTo.Console();
+    }
+    else
+    {
+        configuration.WriteTo.Sink(sink);
+    }
+});
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -27,6 +43,12 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseSerilogRequestLogging(options =>
+{
+    options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+        diagnosticContext.Set("TraceId", Activity.Current?.TraceId.ToString() ?? httpContext.TraceIdentifier);
+});
+app.UseExceptionHandler();
 app.UseHttpsRedirection();
 
 app.MapControllers();
