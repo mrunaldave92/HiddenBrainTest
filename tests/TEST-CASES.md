@@ -34,12 +34,17 @@ Execution: 37 unit tests passed; the full solution suite passed (37 unit tests +
 
 ## Module 3 — SQLite persistence and seat safety
 
-| Case ID | Type | Scenario | Expected result | Status |
-|---|---|---|---|---|
-| M3-DB-001 | Persistence | Apply migrations to a fresh file-backed SQLite database. | Schema is created successfully. | NOT RUN |
-| M3-DB-002 | Persistence | Reserve seats when capacity is insufficient. | Conditional seat update changes zero rows. | NOT RUN |
-| M3-DB-003 | Persistence | Insert a second active booking for the same slot and normalized renter. | Database uniqueness constraint rejects it. | NOT RUN |
-| M3-DB-004 | Persistence | Fail one write within the seat/booking/history transaction. | All writes roll back; no partial booking remains. | NOT RUN |
+| Case ID | Type | Scenario | Expected result | Status | Evidence |
+|---|---|---|---|---|---|
+| M3-DB-001 | Persistence | Apply migrations to a fresh file-backed SQLite database. | Schema is created successfully. | PASS | `Migration_creates_the_booking_schema` |
+| M3-DB-002 | Persistence | Reserve seats when capacity is insufficient. | Conditional seat update changes zero rows and never exceeds capacity. | PASS | `Conditional_seat_update_returns_zero_when_capacity_is_insufficient` |
+| M3-DB-003 | Persistence | Persist a booking with mixed-case renter email. | Email is normalized; Confirmed state and initial UTC history persist. | PASS | `Booking_write_persists_normalized_email_and_initial_history_atomically` |
+| M3-DB-004 | Persistence | Book a missing slot or request more seats than capacity. | Typed outcomes distinguish missing slot and full capacity; no booking persists. | PASS | `Booking_write_reports_missing_slot_or_insufficient_capacity` |
+| M3-DB-005 | Persistence | Insert another active booking for the same slot and normalized renter; retry after cancellation. | Duplicate conflicts safely; extra seat reservation rolls back; inactive record does not block rebooking. | PASS | `Unique_active_booking_constraint_rolls_back_the_extra_seat_reservation` |
+| M3-DB-006 | Persistence | Fail the initial history insert after reserving seats and adding booking. | Transaction rolls back seat count, booking, and history together. | PASS | `Failed_history_insert_rolls_back_seats_booking_and_history` |
+| M3-DB-007 | API startup | Start the API against a fresh SQLite database. | Startup applies the EF migration before serving requests. | PASS | `Api_host_applies_database_migrations_on_startup` |
+
+Execution (Module 3): 37 unit tests and 8 integration/E2E tests passed in Release; build succeeded with 0 warnings and 0 errors. Changed-file format verification passed. The whole-solution Windows format check reports pre-existing CRLF line endings in untouched files.
 
 ## Module 4 — Slot endpoints
 

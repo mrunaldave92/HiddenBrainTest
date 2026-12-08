@@ -83,9 +83,9 @@
 
 **Acceptance:** Persist slots/bookings/history; normalized renter email; database uniqueness for one Confirmed booking per slot/renter; conditional seat update only succeeds when capacity allows; one DbContext/connection transaction groups seat update, booking, and history. Store UTC `DateTime` values.
 
-- [ ] Add SQLite schema/migration and a temporary file-backed database test fixture.
-- [ ] Add tests proving the conditional update returns zero when capacity is insufficient and uniqueness rejects a duplicate active booking.
-- [ ] Run the focused persistence tests and migration command; expect all writes to roll back together on failure.
+- [x] Add SQLite schema/migration and a temporary file-backed database test fixture.
+- [x] Add tests proving the conditional update returns zero when capacity is insufficient and uniqueness rejects a duplicate active booking.
+- [x] Run the focused persistence tests and migration command; expect all writes to roll back together on failure.
 
 **Depends on:** Modules 1–2. **Estimate:** 25 min.
 
