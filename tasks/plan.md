@@ -103,9 +103,9 @@
 
 **Acceptance:** Create returns `201`; include a resolvable `Location` only if the optional item GET route is implemented. List filters by property/date, sorts by UTC startsAt, returns seats remaining, enforces pageSize ≤100; missing slot returns 404 and invalid input—including offset-less timestamps—returns 400.
 
-- [ ] Add endpoint tests for create, filter/order, pagination cap, missing slot, UTC offset normalization, and offset-less timestamp rejection.
-- [ ] Implement application use cases and controller mappings.
-- [ ] Run slot integration tests.
+- [x] Add endpoint tests for create, filter/order, pagination cap, UTC offset normalization, and offset-less timestamp rejection. Optional item GET route omitted.
+- [x] Implement application use cases and controller mappings.
+- [x] Run slot integration tests.
 
 **Depends on:** Module 3. **Estimate:** 20 min.
 

@@ -4,7 +4,7 @@
 - [x] Module 2 — Domain rules and unit tests
 - [x] Module 3 — SQLite schema, migrations, and seat-safety primitive
 - [ ] Checkpoint A — Review foundation before API work
-- [ ] Module 4 — Slot create/list/get endpoints
+- [x] Module 4 — Slot create/list endpoints (optional item GET omitted)
 - [ ] Module 5 — Booking endpoint and concurrent-capacity tests
 - [ ] Module 6 — Transitions and booking history
 - [ ] Module 7 — ProblemDetails, Serilog, README, final checks

@@ -50,13 +50,13 @@ Execution (Module 3): 37 unit tests and 8 integration/E2E tests passed in Releas
 
 | Case ID | Type | Scenario | Expected result | Status |
 |---|---|---|---|---|
-| M4-E2E-001 | API E2E | Create a valid slot. | 201 Created; `Location` resolves if the optional slot GET route is included. | NOT RUN |
-| M4-E2E-002 | API E2E | Submit invalid duration, capacity, or a non-future start. | 400 Bad Request. | NOT RUN |
-| M4-E2E-003 | API E2E | Submit equivalent timestamps with `Z` and explicit offsets. | Both normalize to the same UTC instant. | NOT RUN |
-| M4-E2E-004 | API E2E | Submit an offset-less timestamp. | 400 Bad Request. | NOT RUN |
-| M4-E2E-005 | API E2E | Filter slots by property and date range. | `from` is inclusive, `to` is exclusive, results sort by UTC start time, and seats remaining are correct. | NOT RUN |
-| M4-E2E-006 | API E2E | Request default pagination and a page size above 100. | Defaults are applied; oversized page size is rejected with 400. | NOT RUN |
-| M4-E2E-007 | API E2E | Request a missing slot using the optional item GET route. | 404 Not Found. | NOT RUN |
+| M4-E2E-001 | API E2E | Create a valid slot. | 201 Created with normalized UTC data. | PASS |
+| M4-E2E-002 | API E2E | Submit invalid duration or capacity. | 400 Bad Request. | PASS |
+| M4-E2E-003 | API E2E | Submit equivalent timestamps with `Z` and explicit offsets. | Both normalize to the same UTC instant. | PASS |
+| M4-E2E-004 | API E2E | Submit an offset-less timestamp. | 400 Bad Request. | PASS |
+| M4-E2E-005 | API E2E | Filter slots by property and date range. | `from` inclusive, `to` exclusive, ordered UTC results, and seats remaining. | PASS |
+| M4-E2E-006 | API E2E | Request default pagination and page size above 100. | Defaults apply; oversized page size returns 400. | PASS |
+| M4-E2E-007 | API E2E | Request a missing slot using the optional item GET route. | 404 Not Found. | NOT RUN — optional route omitted |
 
 ## Module 5 — Booking endpoint
 

@@ -25,6 +25,7 @@ public static class DependencyInjection
 
         services.AddDbContext<BookingDbContext>(options => options.UseSqlite(connectionString));
         services.AddScoped<IBookingRepository, BookingRepository>();
+        services.AddScoped<ISlotRepository, SlotRepository>();
         return services;
     }
 }
