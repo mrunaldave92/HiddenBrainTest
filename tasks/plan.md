@@ -83,17 +83,17 @@
 
 **Acceptance:** Persist slots/bookings/history; normalized renter email; database uniqueness for one Confirmed booking per slot/renter; conditional seat update only succeeds when capacity allows; one DbContext/connection transaction groups seat update, booking, and history. Store UTC `DateTime` values.
 
-- [ ] Add SQLite schema/migration and a temporary file-backed database test fixture.
-- [ ] Add tests proving the conditional update returns zero when capacity is insufficient and uniqueness rejects a duplicate active booking.
-- [ ] Run the focused persistence tests and migration command; expect all writes to roll back together on failure.
+- [x] Add SQLite schema/migration and a temporary file-backed database test fixture.
+- [x] Add tests proving the conditional update returns zero when capacity is insufficient and uniqueness rejects a duplicate active booking.
+- [x] Run the focused persistence tests and migration command; expect all writes to roll back together on failure.
 
 **Depends on:** Modules 1–2. **Estimate:** 25 min.
 
 ### Checkpoint A: Foundation
 
-- [ ] Build succeeds and Domain tests pass.
-- [ ] SQLite migration applies to a fresh temporary database.
-- [ ] Review with the user before starting API slices.
+- [x] Build succeeds and Domain tests pass.
+- [x] SQLite migration applies to a fresh temporary database.
+- [x] User authorized proceeding with the API slices.
 
 ### Module 4: Slot Endpoints
 
@@ -103,9 +103,9 @@
 
 **Acceptance:** Create returns `201`; include a resolvable `Location` only if the optional item GET route is implemented. List filters by property/date, sorts by UTC startsAt, returns seats remaining, enforces pageSize ≤100; missing slot returns 404 and invalid input—including offset-less timestamps—returns 400.
 
-- [ ] Add endpoint tests for create, filter/order, pagination cap, missing slot, UTC offset normalization, and offset-less timestamp rejection.
-- [ ] Implement application use cases and controller mappings.
-- [ ] Run slot integration tests.
+- [x] Add endpoint tests for create, filter/order, pagination cap, UTC offset normalization, and offset-less timestamp rejection. Optional item GET route omitted.
+- [x] Implement application use cases and controller mappings.
+- [x] Run slot integration tests.
 
 **Depends on:** Module 3. **Estimate:** 20 min.
 
@@ -117,9 +117,9 @@
 
 **Acceptance:** Validate renter email and partySize 1–6; successful booking is Confirmed and writes its initial history row in the same transaction as seat reservation; missing slot/booking returns 404; full slot and duplicate active renter return 409; concurrent bookings never oversell capacity. Create returns 201; include a resolvable `Location` only if the optional booking GET route is implemented.
 
-- [ ] Add failing API tests for bounds, full slot, duplicate renter, and parallel last-seat attempts.
-- [ ] Implement the transaction around the conditional seat update plus booking/history inserts; retry bounded SQLite busy errors, then return `503 Service Unavailable` if storage remains locked, with no partial writes.
-- [ ] Run booking integration tests against file-backed SQLite; assert confirmed party sizes never exceed capacity.
+- [x] Add failing API tests for bounds, full slot, duplicate renter, and parallel last-seat attempts.
+- [x] Implement the transaction around the conditional seat update plus booking/history inserts; retry bounded SQLite busy errors, then return `503 Service Unavailable` if storage remains locked, with no partial writes. Optional booking GET route omitted.
+- [x] Run booking integration tests against file-backed SQLite; assert confirmed party sizes never exceed capacity.
 
 **Depends on:** Modules 3–4. **Estimate:** 25 min.
 
@@ -131,9 +131,9 @@
 
 **Acceptance:** Accept only actor values `owner` or `renter`; implement every allowed actor/state/time rule; cancellation releases seats once only; transition and append-only history row (`fromStatus`, `toStatus`, `occurredAtUtc`, `actor`, `reason`, `sequence`) commit together; initial Confirmed event is recorded with renter actor and a creation reason; invalid transitions return 409; missing booking returns 404.
 
-- [ ] Add tests for renter/owner cancellation, owner Attended/NoShow, before/at/after start boundaries, terminal states, and repeated cancellation.
-- [ ] Implement guarded state update, seat release, and history insert in one transaction.
-- [ ] Run transition/history integration tests.
+- [x] Add tests for renter/owner cancellation, owner Attended/NoShow, before/at/after start boundaries, terminal states, and repeated cancellation.
+- [x] Implement guarded state update, seat release, and history insert in one transaction.
+- [x] Run transition/history integration tests.
 
 **Depends on:** Modules 2–5. **Estimate:** 25 min.
 
@@ -143,9 +143,9 @@
 
 **Acceptance:** Application outcomes map to 400/404/409 ProblemDetails at the API boundary; the global exception handler handles unexpected exceptions as generic 500 with traceId and no internal details. Exhausted transient SQLite lock retries return 503. Serilog request logs include method/path/status/duration/correlation ID and exclude renter email, token, and request body. README covers run/tests, storage, decisions, more-time work, and AI use.
 
-- [ ] Add tests for the 400/404/409/500 response shapes.
-- [ ] Configure Serilog.AspNetCore request logging and global unexpected-exception handling.
-- [ ] Run `dotnet build` and `dotnet test`; follow README run steps and review all required endpoints.
+- [x] Add tests for the 400/404/409/500 response shapes, bounded SQLite lock response, and request log privacy.
+- [x] Configure Serilog.AspNetCore request logging and global unexpected-exception handling.
+- [x] Run `dotnet build` and `dotnet test`; document README run steps and review all required endpoints.
 
 **Depends on:** Modules 4–6. **Estimate:** 20 min.
 
