@@ -42,7 +42,7 @@ Execution: 37 unit tests passed; the full solution suite passed (37 unit tests +
 | M3-DB-004 | Persistence | Book a missing slot or request more seats than capacity. | Typed outcomes distinguish missing slot and full capacity; no booking persists. | PASS | `Booking_write_reports_missing_slot_or_insufficient_capacity` |
 | M3-DB-005 | Persistence | Insert another active booking for the same slot and normalized renter; retry after cancellation. | Duplicate conflicts safely; extra seat reservation rolls back; inactive record does not block rebooking. | PASS | `Unique_active_booking_constraint_rolls_back_the_extra_seat_reservation` |
 | M3-DB-006 | Persistence | Fail the initial history insert after reserving seats and adding booking. | Transaction rolls back seat count, booking, and history together. | PASS | `Failed_history_insert_rolls_back_seats_booking_and_history` |
-| M3-DB-007 | API startup | Start the API against a fresh SQLite database. | Startup applies the EF migration before serving requests. | PASS | `Api_host_applies_database_migrations_on_startup` |
+| M3-DB-007 | API startup | Start the API using its configured SQLite database. | Startup applies the EF migration before serving requests. | PASS | `Api_host_applies_database_migrations_on_startup` |
 
 Execution (Module 3): 37 unit tests and 8 integration/E2E tests passed in Release; build succeeded with 0 warnings and 0 errors. Changed-file format verification passed. The whole-solution Windows format check reports pre-existing CRLF line endings in untouched files.
 
